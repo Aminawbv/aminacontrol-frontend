@@ -47,10 +47,12 @@ export default function RentabilidadPage() {
                 Producto
               </th>
 
-              <th className="p-3 text-left">
+             
+              <th>Tipo</th>
+
+ <th className="p-3 text-left">
                 Cantidad Vendida
               </th>
-
               <th className="p-3 text-left">
                 Ingresos
               </th>
@@ -78,7 +80,21 @@ export default function RentabilidadPage() {
                 <td className="p-3 font-medium">
                   {producto.nombre}
                 </td>
+<td className="p-3">
 
+  <span
+    className={
+      producto.tipo_producto === "ELABORADO"
+        ? "px-3 py-1 rounded-full bg-[#E8FAF7] text-[#12B7A6] text-sm font-medium"
+        : "px-3 py-1 rounded-full bg-[#EEF5FF] text-[#4F83CC] text-sm font-medium"
+    }
+  >
+
+    {producto.tipo_producto}
+
+  </span>
+
+</td>
                 <td className="p-3">
                   <span
                     className="
@@ -91,6 +107,7 @@ export default function RentabilidadPage() {
                       font-medium
                     "
                   >
+                    
                     {producto.cantidad_vendida}
                   </span>
                 </td>

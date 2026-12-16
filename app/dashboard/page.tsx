@@ -11,51 +11,78 @@ export default function DashboardPage() {
 
   const [data, setData] = useState<any>(null);
 
-  const [topProductos, setTopProductos] = useState<any[]>([]);
+  const [topProductos, setTopProductos] =
+    useState<any[]>([]);
+
+  const [productoRentable, setProductoRentable] =
+    useState<any>(null);
 
   useEffect(() => {
 
-    const cargarDashboard = async () => {
+  const cargarDashboard = async () => {
 
-  try {
+    try {
 
-    const usuario = JSON.parse(
-      localStorage.getItem("usuario") || "{}"
-    );
+      const usuario = JSON.parse(
+        localStorage.getItem("usuario") || "{}"
+      );
 
-    const response = await axios.get(
-      "https://aminacontrol-api-729925860477.us-central1.run.app/dashboard",
-      {
-        params: {
-          empresa_id: usuario.empresa_id
-        }
-      }
-    );
+      const response =
+        await axios.get(
+          "https://aminacontrol-api-729925860477.us-central1.run.app/dashboard",
+          {
+            params: {
+              empresa_id:
+                usuario.empresa_id
+            }
+          }
+        );
 
-   const topResponse = await axios.get(
-  "https://aminacontrol-api-729925860477.us-central1.run.app/top-productos",
-  {
-    params: {
-      empresa_id: usuario.empresa_id
+      const topResponse =
+        await axios.get(
+          "https://aminacontrol-api-729925860477.us-central1.run.app/top-productos",
+          {
+            params: {
+              empresa_id:
+                usuario.empresa_id
+            }
+          }
+        );
+
+      const rentableResponse =
+        await axios.get(
+          "https://aminacontrol-api-729925860477.us-central1.run.app/producto-mas-rentable",
+          {
+            params: {
+              empresa_id:
+                usuario.empresa_id
+            }
+          }
+        );
+
+      setData(
+        response.data
+      );
+
+      setTopProductos(
+        topResponse.data
+      );
+
+      setProductoRentable(
+        rentableResponse.data
+      );
+
+    } catch (error) {
+
+      console.error(error);
+
     }
-  }
-);
 
-    setData(response.data);
+  };
 
-    setTopProductos(topResponse.data);
+  cargarDashboard();
 
-  } catch (error) {
-
-    console.error(error);
-
-  }
-
-};
-
-    cargarDashboard();
-
-  }, []);
+}, []);
 
   if (!data) {
     return <p>Cargando dashboard...</p>;
@@ -69,13 +96,13 @@ return (
     <div>
 
       <h1 className="text-4xl font-bold text-[#243746]">
-        Dashboard Operacional
+        Panel de Control
       </h1>
 
       <p className="text-lg
   font-semibold
   text-slate-500">
-        Resumen general de la operación
+        Indicadores clave del negocio
       </p>
 
     </div>
@@ -166,22 +193,25 @@ return (
 
     </div>
 
-   {/* KPI SECUNDARIOS */}
+{/* IVA */}
 
-<div className="grid grid-cols-2 xl:grid-cols-4 gap-6">
+<div className="grid md:grid-cols-3 gap-6">
 
   <div className="bg-white rounded-2xl border border-[#E5E7EB] shadow-sm overflow-hidden">
 
-    <div className="h-1 bg-[#12B7A6]" />
+    <div className="h-1 bg-[#10B981]" />
 
     <div className="p-6">
 
-      <p className="text-lg font-semibold text-slate-500">
-        Clientes
+      <p className="text-slate-500 font-medium">
+        IVA Compras
       </p>
 
-      <h2 className="text-4xl font-bold mt-3">
-        {data.clientes}
+      <h2 className="text-3xl font-bold mt-3">
+        $
+        {Number(
+          data.iva_compras || 0
+        ).toLocaleString("es-CL")}
       </h2>
 
     </div>
@@ -190,34 +220,19 @@ return (
 
   <div className="bg-white rounded-2xl border border-[#E5E7EB] shadow-sm overflow-hidden">
 
-    <div className="h-1 bg-[#4F83CC]" />
+    <div className="h-1 bg-[#3B82F6]" />
 
     <div className="p-6">
 
-      <p className="text-lg font-semibold text-slate-500">
-        Proveedores
+      <p className="text-slate-500 font-medium">
+        IVA Ventas
       </p>
 
-      <h2 className="text-4xl font-bold mt-3">
-        {data.proveedores}
-      </h2>
-
-    </div>
-
-  </div>
-
-  <div className="bg-white rounded-2xl border border-[#E5E7EB] shadow-sm overflow-hidden">
-
-    <div className="h-1 bg-[#8B5CF6]" />
-
-    <div className="p-6">
-
-      <p className="text-lg font-semibold text-slate-500">
-        Insumos
-      </p>
-
-      <h2 className="text-4xl font-bold mt-3">
-        {data.insumos}
+      <h2 className="text-3xl font-bold mt-3">
+        $
+        {Number(
+          data.iva_ventas || 0
+        ).toLocaleString("es-CL")}
       </h2>
 
     </div>
@@ -230,12 +245,21 @@ return (
 
     <div className="p-6">
 
-      <p className="text-lg font-semibold text-slate-500">
-        Producciones
+      <p className="text-slate-500 font-medium">
+        IVA por Pagar
       </p>
 
-      <h2 className="text-4xl font-bold mt-3">
-        {data.producciones}
+      <h2
+        className={
+          data.iva_por_pagar >= 0
+            ? "text-3xl font-bold mt-3 text-[#F97316]"
+            : "text-3xl font-bold mt-3 text-[#10B981]"
+        }
+      >
+        $
+        {Number(
+          data.iva_por_pagar || 0
+        ).toLocaleString("es-CL")}
       </h2>
 
     </div>
@@ -246,14 +270,139 @@ return (
 
     {/* BLOQUES INFERIORES */}
 
-    <div className="grid xl:grid-cols-2 gap-6">
+<div className="grid xl:grid-cols-2 gap-6">
 
-      <Link
-  href="/inventario"
-  className="block"
->
+  <Link
+    href="/inventario"
+    className="block"
+  >
 
-        <div
+    <div
+      className="
+      bg-white
+      border
+      border-[#E5E7EB]
+      rounded-2xl
+      shadow-sm
+      overflow-hidden
+      "
+    >
+
+      <div className="h-1 bg-[#DC2626]" />
+
+      <div className="p-6">
+
+        <h2 className="text-xl font-semibold">
+          Estado de Inventario
+        </h2>
+
+        <div className="mt-6 space-y-4">
+
+          <div className="flex justify-between">
+            <span className="text-slate-500">
+              🔴 Productos Críticos
+            </span>
+
+            <span className="font-bold text-red-600">
+              {data.productos_criticos}
+            </span>
+          </div>
+
+          <div className="flex justify-between">
+            <span className="text-slate-500">
+              🟡 Productos Bajo Stock
+            </span>
+
+            <span className="font-bold text-yellow-600">
+              {data.productos_bajo}
+            </span>
+          </div>
+
+          <div className="flex justify-between">
+            <span className="text-slate-500">
+              🔴 Insumos Críticos
+            </span>
+
+            <span className="font-bold text-red-600">
+              {data.insumos_criticos}
+            </span>
+          </div>
+
+          <div className="flex justify-between">
+            <span className="text-slate-500">
+              🟡 Insumos Bajo Stock
+            </span>
+
+            <span className="font-bold text-yellow-600">
+              {data.insumos_bajo}
+            </span>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </Link>
+
+  <div
+    className="
+    bg-white
+    border
+    border-[#E5E7EB]
+    rounded-2xl
+    shadow-sm
+    overflow-hidden
+    "
+  >
+
+    <div className="h-1 bg-[#12B7A6]" />
+
+    <div className="p-6">
+
+      <h2 className="text-xl font-semibold mb-4">
+        Top Productos Vendidos
+      </h2>
+
+      <ul>
+
+        {topProductos.map((producto, index) => (
+
+          <li
+            key={index}
+            className="
+            flex
+            justify-between
+            py-3
+            border-b
+            border-slate-100
+            "
+          >
+
+            <span>
+              {producto.nombre}
+            </span>
+
+            <span className="font-semibold">
+              {producto.cantidad_vendida}
+            </span>
+
+          </li>
+
+        ))}
+
+      </ul>
+
+    </div>
+
+  </div>
+
+</div>
+
+{/* PRODUCTO MAS RENTABLE */}
+
+<div
   className="
   bg-white
   border
@@ -264,115 +413,35 @@ return (
   "
 >
 
-  <div className="h-1 bg-red-500" />
+  <div className="h-1 bg-yellow-500" />
 
-  <div className="p-6">
+  <div className="p-8">
 
- <h2 className="text-xl font-semibold">
-  Stock Crítico
-</h2>
-
-<p className="text-2xl font-bold mt-2">
-  {data.stock_critico}
-</p>
-
-<p className="text-slate-500">
-  insumos en riesgo
-</p>
-
-<div className="mt-4 space-y-2">
-
-  <div className="flex justify-between">
-
-    <span className="text-slate-500">
-      Insumos críticos
-    </span>
-
-    <span className="font-semibold">
-      {data.stock_critico}
-    </span>
-
+  <div className="text-4xl mb-4">
+    🏆
   </div>
 
-  <div className="w-full bg-slate-100 rounded-full h-2">
+  <h2 className="text-lg text-slate-500">
+    Producto Más Rentable
+  </h2>
 
-    <div
-      className="bg-red-500 h-2 rounded-full"
-      style={{
-        width:
-          data.stock_critico > 0
-            ? "25%"
-            : "0%"
-      }}
-    />
+  <p className="text-3xl font-bold mt-2">
+    {productoRentable?.nombre || "-"}
+  </p>
+
+  <p className="text-[#12B7A6] text-xl font-bold mt-3">
+    {Number(
+      productoRentable?.margen_porcentaje || 0
+    ).toFixed(2)}
+    %
+  </p>
+
+</div>
 
   </div>
 
 </div>
 
-    {/* aquí después mostraremos los insumos */}
-    
-  </div>
-
-</div>
-
-      </Link>
-
-      <div
-        className="
-        bg-white
-        border
-        border-[#E5E7EB]
-        rounded-2xl
-        shadow-sm
-        overflow-hidden
-        "
-      >
-
-        <div className="h-1 bg-[#12B7A6]" />
-
-        <div className="p-6">
-
-          <h2 className="text-xl font-semibold mb-4">
-            Top Productos Vendidos
-          </h2>
-
-          <ul>
-
-            {topProductos.map((producto, index) => (
-
-              <li
-                key={index}
-                className="
-                flex
-                justify-between
-                py-3
-                border-b
-                border-slate-100
-                "
-              >
-
-                <span>
-                  {producto.nombre}
-                </span>
-
-                <span className="font-semibold">
-                  {producto.cantidad_vendida}
-                </span>
-
-              </li>
-
-            ))}
-
-          </ul>
-
-        </div>
-
-      </div>
-
-    </div>
-
-  </div>
 
 );
 }

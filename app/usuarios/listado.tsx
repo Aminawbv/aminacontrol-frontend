@@ -9,23 +9,33 @@ export default function UsuariosListado() {
 
   useEffect(() => {
 
-    const cargarUsuarios = async () => {
+ const cargarUsuarios = async () => {
 
-      try {
+  try {
 
-        const response = await axios.get(
-          "https://aminacontrol-api-729925860477.us-central1.run.app/usuarios"
-        );
+    const usuario = JSON.parse(
+  localStorage.getItem("usuario") || "{}"
+);
 
-        setUsuarios(response.data);
+const response = await axios.get(
+  "https://aminacontrol-api-729925860477.us-central1.run.app/empresas",
+  {
+    params: {
+      empresa_id: usuario.empresa_id,
+      rol: usuario.rol
+    }
+  }
+);
 
-      } catch (error) {
+    setUsuarios(response.data);
 
-        console.error(error);
+  } catch (error) {
 
-      }
+    console.error(error);
 
-    };
+  }
+
+};
 
     cargarUsuarios();
 

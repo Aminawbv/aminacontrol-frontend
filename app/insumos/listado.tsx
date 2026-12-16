@@ -122,112 +122,143 @@ export default function InsumosListado() {
 
       <table className="w-full">
 
-        <thead>
+    <thead>
 
-          <tr>
+  <tr>
 
-            <th className="p-3 text-left">
-              Nombre
-            </th>
+    <th className="p-3 text-left">
+      Nombre
+    </th>
 
-            <th className="p-3 text-left">
-              Unidad
-            </th>
+    <th className="p-3 text-left">
+      Unidad
+    </th>
 
-            <th className="p-3 text-left">
-              Costo
-            </th>
+    <th className="p-3 text-left">
+      Costo
+    </th>
 
-            <th className="p-3 text-left">
-              Stock Actual
-            </th>
+    <th className="p-3 text-left">
+      Stock Actual
+    </th>
 
-            <th className="p-3 text-left">
-              Stock Mínimo
-            </th>
+    <th className="p-3 text-left">
+      Stock Mínimo
+    </th>
 
-            <th className="p-3 text-left">
-  Acciones
-</th>
+    <th className="p-3 text-left">
+      Estado
+    </th>
 
-          </tr>
+    <th className="p-3 text-left">
+      Acciones
+    </th>
 
-        </thead>
+  </tr>
 
-        <tbody>
+</thead>
 
-          {insumos.map((insumo) => (
+       <tbody>
 
-            <tr
-              key={insumo.insumo_id}
-              className="hover:bg-slate-50"
-            >
+  {insumos.map((insumo) => (
 
-              <td className="p-3">
-                {insumo.nombre}
-              </td>
+    <tr
+      key={insumo.insumo_id}
+      className="hover:bg-slate-50"
+    >
 
-              <td className="p-3">
-                {insumo.unidad}
-              </td>
+      <td className="p-3">
+        {insumo.nombre}
+      </td>
 
-              <td className="p-3 font-medium">
-                $
-                {Number(
-                  insumo.costo_unitario || 0
-                ).toLocaleString()}
-              </td>
+      <td className="p-3">
+        {insumo.unidad}
+      </td>
 
-              <td className="p-3">
-                {insumo.stock_actual}
-              </td>
+      <td className="p-3 font-medium">
+        $
+        {Number(
+          insumo.costo_unitario || 0
+        ).toLocaleString("es-CL")}
+      </td>
 
-              <td className="p-3">
+      <td className="p-3">
+        {insumo.stock_actual}
+      </td>
 
-                <span
-                  className="
-                  px-3
-                  py-1
-                  rounded-full
-                  bg-[#FFF7D6]
-                  text-[#A16207]
-                  text-sm
-                  font-medium
-                  "
-                >
-                  {insumo.stock_minimo}
-                </span>
+      <td className="p-3">
 
-              </td>
+        <span
+          className="
+          px-3
+          py-1
+          rounded-full
+          bg-[#FFF7D6]
+          text-[#A16207]
+          text-sm
+          font-medium
+          "
+        >
+          {insumo.stock_minimo}
+        </span>
 
-                  <td className="p-3">
+      </td>
 
-  <button
-    onClick={() =>
-      eliminarInsumo(
-        insumo.insumo_id
-      )
-    }
-    className="
-      px-3
-      py-1
-      rounded-lg
-      bg-red-600
-      text-white
-      text-sm
-    "
-  >
-    Eliminar
-  </button>
+      <td className="p-3">
 
-</td>
+        <span
+          className={
 
-            </tr>
+            insumo.estado_stock === "CRITICO"
 
-          ))}
+              ? "px-3 py-1 rounded-full bg-[#FEE2E2] text-[#DC2626] text-sm font-medium"
 
-        </tbody>
+              : insumo.estado_stock === "BAJO"
 
+              ? "px-3 py-1 rounded-full bg-[#FFF7D6] text-[#A16207] text-sm font-medium"
+
+              : "px-3 py-1 rounded-full bg-[#E8FAF7] text-[#12B7A6] text-sm font-medium"
+
+          }
+        >
+
+          {insumo.estado_stock === "CRITICO"
+            ? "🔴 CRÍTICO"
+            : insumo.estado_stock === "BAJO"
+            ? "🟡 BAJO"
+            : "🟢 NORMAL"}
+
+        </span>
+
+      </td>
+
+      <td className="p-3">
+
+        <button
+          onClick={() =>
+            eliminarInsumo(
+              insumo.insumo_id
+            )
+          }
+          className="
+          px-3
+          py-1
+          rounded-lg
+          bg-red-600
+          text-white
+          text-sm
+          "
+        >
+          Eliminar
+        </button>
+
+      </td>
+
+    </tr>
+
+  ))}
+
+</tbody>
       </table>
 
     </div>

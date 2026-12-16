@@ -3,9 +3,27 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 
+const API_URL =
+  "https://aminacontrol-api-729925860477.us-central1.run.app";
+
+interface Empresa {
+  empresa_id: string;
+  nombre_comercial: string;
+  rubro?: string;
+  ciudad?: string;
+  activo?: boolean;
+}
+
 export default function EmpresasListado() {
 
-  const [empresas, setEmpresas] = useState<any[]>([]);
+  const [empresas, setEmpresas] =
+    useState<Empresa[]>([]);
+
+  const [cargando, setCargando] =
+    useState(true);
+
+  const [error, setError] =
+    useState("");
 
   useEffect(() => {
 
@@ -13,15 +31,92 @@ export default function EmpresasListado() {
 
       try {
 
+        setCargando(true);
+        setError("");
+
+        // Obtener token de sesión
+
+        const token =
+          localStorage.getItem("token");
+
+        if (!token) {
+
+          setError(
+            "Sesión no encontrada. Inicia sesión nuevamente."
+          );
+
+          return;
+        }
+
+        // Consultar empresas con JWT
+
         const response = await axios.get(
-          "https://aminacontrol-api-729925860477.us-central1.run.app/empresas"
+          `${API_URL}/empresas`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`
+            }
+          }
         );
 
-        setEmpresas(response.data);
+        // Validar respuesta
 
-      } catch (error) {
+        if (Array.isArray(response.data)) {
 
-        console.error(error);
+          setEmpresas(response.data);
+
+        } else {
+
+          setEmpresas([]);
+
+          setError(
+            "El servidor devolvió una respuesta inesperada."
+          );
+
+        }
+
+      } catch (err: unknown) {
+
+        console.error(
+          "Error cargando empresas:",
+          err
+        );
+
+        if (axios.isAxiosError(err)) {
+
+          const status = err.response?.status;
+
+          if (status === 401) {
+
+            setError(
+              "Tu sesión ha caducado. Cierra sesión e inicia nuevamente."
+            );
+
+          } else if (status === 403) {
+
+            setError(
+              "No tienes permisos para consultar empresas."
+            );
+
+          } else {
+
+            setError(
+              "No fue posible cargar las empresas registradas."
+            );
+
+          }
+
+        } else {
+
+          setError(
+            "Ocurrió un error inesperado."
+          );
+
+        }
+
+      } finally {
+
+        setCargando(false);
 
       }
 
@@ -33,8 +128,7 @@ export default function EmpresasListado() {
 
   return (
 
-    <div
-      className="
+    <div className="
       mt-8
       bg-white
       rounded-2xl
@@ -42,85 +136,245 @@ export default function EmpresasListado() {
       border-[#E5E7EB]
       p-6
       shadow-sm
-      "
-    >
+    ">
 
-      <h2 className="text-xl font-bold mb-6">
-        Empresas Registradas
-      </h2>
+      {/* ENCABEZADO */}
 
-      <table className="w-full">
+      <div className="
+        flex
+        items-center
+        justify-between
+        mb-6
+      ">
 
-        <thead>
+        <div>
 
-          <tr>
+          <h2 className="
+            text-xl
+            font-bold
+            text-[#243746]
+          ">
+            Empresas Registradas
+          </h2>
 
-            <th className="p-3 text-left">
-              ID
-            </th>
+          <p className="
+            text-sm
+            text-slate-500
+            mt-1
+          ">
+            Administración de empresas de Amina
+          </p>
 
-            <th className="p-3 text-left">
-              Nombre Comercial
-            </th>
+        </div>
 
-            <th className="p-3 text-left">
-              Rubro
-            </th>
+        <span className="
+          px-4
+          py-2
+          rounded-xl
+          bg-[#E8FAF7]
+          text-[#12B7A6]
+          font-semibold
+          text-sm
+        ">
 
-            <th className="p-3 text-left">
-              Ciudad
-            </th>
+          {empresas.length} empresas
 
-          </tr>
+        </span>
 
-        </thead>
+      </div>
 
-        <tbody>
+      {/* CARGANDO */}
 
-          {empresas.map((empresa) => (
+      {cargando && (
 
-            <tr
-              key={empresa.empresa_id}
-              className="hover:bg-slate-50"
-            >
+        <div className="
+          text-center
+          py-10
+          text-slate-500
+        ">
+          Cargando empresas...
+        </div>
 
-              <td className="p-3 font-medium">
-                {empresa.empresa_id}
-              </td>
+      )}
 
-              <td className="p-3">
-                {empresa.nombre_comercial}
-              </td>
+      {/* ERROR */}
 
-              <td className="p-3">
+      {!cargando && error && (
 
-                <span
-                  className="
-                  px-3
-                  py-1
-                  rounded-full
-                  bg-[#E8FAF7]
-                  text-[#12B7A6]
+        <div
+          role="alert"
+          className="
+            bg-red-50
+            border
+            border-red-200
+            text-red-700
+            rounded-xl
+            p-4
+            mb-6
+          "
+        >
+
+          {error}
+
+        </div>
+
+      )}
+
+      {/* SIN EMPRESAS */}
+
+      {!cargando &&
+        !error &&
+        empresas.length === 0 && (
+
+        <div className="
+          text-center
+          py-10
+          text-slate-500
+        ">
+
+          No hay empresas registradas.
+
+        </div>
+
+      )}
+
+      {/* TABLA */}
+
+      {!cargando &&
+        !error &&
+        empresas.length > 0 && (
+
+        <div className="overflow-x-auto">
+
+          <table className="
+            w-full
+            min-w-[600px]
+          ">
+
+            <thead>
+
+              <tr className="
+                bg-slate-50
+                border-b
+                border-slate-200
+              ">
+
+                <th className="
+                  p-4
+                  text-left
                   text-sm
-                  font-medium
+                  font-semibold
+                  text-slate-600
+                ">
+                  ID Empresa
+                </th>
+
+                <th className="
+                  p-4
+                  text-left
+                  text-sm
+                  font-semibold
+                  text-slate-600
+                ">
+                  Nombre Comercial
+                </th>
+
+                <th className="
+                  p-4
+                  text-left
+                  text-sm
+                  font-semibold
+                  text-slate-600
+                ">
+                  Rubro
+                </th>
+
+                <th className="
+                  p-4
+                  text-left
+                  text-sm
+                  font-semibold
+                  text-slate-600
+                ">
+                  Ciudad
+                </th>
+
+              </tr>
+
+            </thead>
+
+            <tbody>
+
+              {empresas.map((empresa) => (
+
+                <tr
+                  key={empresa.empresa_id}
+                  className="
+                    border-b
+                    border-slate-100
+                    hover:bg-slate-50
+                    transition-colors
                   "
                 >
-                  {empresa.rubro}
-                </span>
 
-              </td>
+                  <td className="
+                    p-4
+                    font-semibold
+                    text-[#243746]
+                  ">
 
-              <td className="p-3">
-                {empresa.ciudad}
-              </td>
+                    {empresa.empresa_id}
 
-            </tr>
+                  </td>
 
-          ))}
+                  <td className="
+                    p-4
+                    text-slate-700
+                  ">
 
-        </tbody>
+                    {empresa.nombre_comercial}
 
-      </table>
+                  </td>
+
+                  <td className="p-4">
+
+                    <span className="
+                      inline-block
+                      px-3
+                      py-1
+                      rounded-full
+                      bg-[#E8FAF7]
+                      text-[#12B7A6]
+                      text-sm
+                      font-medium
+                    ">
+
+                      {empresa.rubro || "Sin rubro"}
+
+                    </span>
+
+                  </td>
+
+                  <td className="
+                    p-4
+                    text-slate-600
+                  ">
+
+                    {empresa.ciudad || "-"}
+
+                  </td>
+
+                </tr>
+
+              ))}
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+      )}
 
     </div>
 
